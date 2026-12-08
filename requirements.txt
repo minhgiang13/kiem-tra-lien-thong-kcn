@@ -1,0 +1,4 @@
+# Giao dien (app.py) va thuat toan chi dung thu vien chuan cua Python.
+# Cac goi duoi day khong bat buoc.
+matplotlib   # luu hinh khi chay main.py
+networkx     # mot kiem thu doi chieu trong kiem_thu.py

@@ -1,0 +1,21 @@
+code,name,type,x,y
+K01,KCN Amata,kcn,6.4,20.2
+K02,KCN Long Bình,kcn,10.0,19.0
+K03,KCN Biên Hòa 2,kcn,4.8,17.8
+K04,KCN Hố Nai,kcn,11.0,24.5
+K05,KCN Sông Mây,kcn,14.0,27.0
+K06,KCN Giang Điền,kcn,17.0,17.5
+K07,KCN Long Thành,kcn,13.0,9.0
+K08,KCN Nhơn Trạch 1,kcn,12.0,-1.0
+K09,KCN Nhơn Trạch 2,kcn,9.5,-4.0
+K10,KCN Nhơn Trạch 3,kcn,7.0,-2.0
+K11,KCN Định Quán,kcn,34.0,35.0
+K12,KCN Tân Phú,kcn,39.0,40.0
+N1,Nút giao QL1A,nutgiao,4.0,20.0
+N2,Ngã ba Vũng Tàu,nutgiao,5.5,15.5
+N3,Ngã ba Trị An,nutgiao,17.0,23.5
+N4,Nút giao QL51,nutgiao,14.5,-6.0
+N5,Nút giao QL20,nutgiao,30.0,30.0
+P1,Cảng Đồng Nai,cang,2.5,13.5
+P2,Cảng Phú Hữu,cang,5.0,7.0
+P3,Cảng Phước An,cang,6.0,-8.0

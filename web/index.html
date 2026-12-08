@@ -1,0 +1,416 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kiểm tra liên thông mạng đường bộ khu công nghiệp</title>
+<style>
+  :root{--navy:#102e3d;--teal:#0b5c75;--soft:#eef3f5;--line:#d5dee3;--ink:#1b1f23;--mo:#5c6a73}
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  body{font:16px/1.4 "Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;color:var(--ink);display:flex;flex-direction:column;background:#fff}
+  header{background:var(--navy);color:#fff;display:flex;align-items:center;gap:8px;padding:9px 14px}
+  header h1{font-size:18px;margin:0;flex:1;line-height:1.25}
+  header small{display:block;font-weight:400;font-size:13px;opacity:.8}
+  button,select,input{font:inherit}
+  button{border:1px solid var(--line);background:#fff;border-radius:6px;padding:4px 10px;cursor:pointer;color:var(--ink);white-space:nowrap}
+  button:hover{border-color:var(--teal)}
+  button:disabled{opacity:.4;cursor:default}
+  nav{display:flex;gap:2px;background:var(--soft);padding:6px 10px 0;border-bottom:1px solid var(--line)}
+  nav button{border:0;border-radius:8px 8px 0 0;background:transparent;padding:7px 14px}
+  nav button.chon{background:#fff;font-weight:700;color:var(--teal);box-shadow:0 -1px 0 var(--line)}
+  main{flex:1;display:flex;min-height:0}
+  #khung{flex:1;min-width:0;display:flex;flex-direction:column}
+  svg{width:100%;flex:1;min-height:0;display:block}
+  #chu-thich{font-size:13px;border-top:1px solid var(--line);padding:5px 12px;color:var(--mo);min-height:30px}
+  aside{width:360px;border-left:1px solid var(--line);overflow:auto;padding:12px 14px}
+  h2{font-size:16px;margin:0 0 8px;color:var(--teal)}
+  h3{font-size:15px;margin:14px 0 6px}
+  p{margin:6px 0}
+  .so{display:flex;gap:8px}
+  .so div{flex:1;background:var(--soft);border-radius:8px;text-align:center;padding:6px 2px;font-size:13px;color:var(--mo)}
+  .so b{display:block;font-size:26px;color:var(--teal);line-height:1.15}
+  .ket-luan{margin:10px 0;padding:8px 10px;border-radius:8px;font-weight:700;text-align:center}
+  .khong{background:#fdecec;color:#a61b1b}
+  .co{background:#e6f4ea;color:#1e6b38}
+  .the{border:1px solid var(--line);border-radius:8px;padding:7px 10px;margin:6px 0}
+  .cham{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px}
+  .nho{font-size:13.5px;color:var(--mo)}
+  .o{display:inline-block;min-width:38px;text-align:center;border:1px solid var(--line);border-radius:5px;padding:2px 5px;margin:2px;font-size:14px;background:#fff}
+  .o.hien{background:#c62828;border-color:#c62828;color:#fff}
+  .o.cho{background:#ffd27f;border-color:#e09b00}
+  .dieu-khien{display:flex;gap:5px;align-items:center;margin:8px 0}
+  .dieu-khien span{margin-left:auto;font-size:14px;color:var(--mo)}
+  .hanh-dong{background:var(--soft);border-radius:8px;padding:8px 10px;min-height:52px}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th,td{border:1px solid var(--line);padding:4px 6px;text-align:left;vertical-align:top}
+  th{background:var(--teal);color:#fff;font-weight:600}
+  .loi{background:#fdecec;border:1px solid #e0a0a0;border-radius:8px;padding:8px 10px;color:#7d1212;font-size:14px}
+  .loi li{margin-bottom:5px}
+  dialog{border:1px solid var(--line);border-radius:10px;padding:18px 20px;width:430px}
+  dialog label{display:block;margin:10px 0}
+  dialog input{display:block;margin-top:4px;width:100%}
+  text{font-family:"Segoe UI",Roboto,Arial,sans-serif;pointer-events:none}
+  .bam{cursor:pointer}
+</style>
+</head>
+<body>
+<header>
+  <h1>Kiểm tra liên thông mạng đường bộ khu công nghiệp<small id="nguon">Dữ liệu mẫu</small></h1>
+  <button id="nut-mau">Dữ liệu mẫu</button>
+  <button id="nut-nap">Nạp CSV…</button>
+  <button id="nut-xuat">Xuất kết quả</button>
+</header>
+<nav id="the-tab">
+  <button data-tab="tq">Tổng quan</button>
+  <button data-tab="bfs">Duyệt BFS</button>
+  <button data-tab="dfs">Duyệt DFS</button>
+  <button data-tab="dx">Đề xuất tuyến</button>
+  <button data-tab="mp">Đóng / thêm đường</button>
+</nav>
+<main>
+  <div id="khung"><svg id="ban-do" role="img" aria-label="Sơ đồ mạng đường bộ"></svg><div id="chu-thich"></div></div>
+  <aside id="bang"></aside>
+</main>
+
+<dialog id="hop-nap">
+  <h2>Nạp dữ liệu CSV</h2>
+  <label>Tệp đỉnh (code,name,type,x,y)<input type="file" id="tep-dinh" accept=".csv"></label>
+  <label>Tệp cạnh (u,v,length_km)<input type="file" id="tep-canh" accept=".csv"></label>
+  <label>Tệp sông (x,y) – không bắt buộc<input type="file" id="tep-song" accept=".csv"></label>
+  <p class="nho">Bỏ trống tệp đỉnh để dùng danh sách đỉnh mẫu.</p>
+  <button id="nap-ok">Nạp và kiểm tra</button> <button id="nap-huy">Huỷ</button>
+</dialog>
+
+<script>
+"use strict";
+const MAU = ["#1f6fb2","#e07b00","#2e8b57","#8e44ad","#00838f","#7b5e00","#ad1457","#546e7a"];
+const mau = i => MAU[i % MAU.length];
+const $ = s => document.querySelector(s);
+const NS = "http://www.w3.org/2000/svg";
+
+let dl = null, ten_nguon = "Dữ liệu mẫu";
+let kq = null, tab = "tq", start = null, tau = 2.5, buoc = 0, hen = null;
+let dong = [], them = [], dinh_chon = null, loi = null;
+
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const khoa = (u, v) => u < v ? u + "|" + v : v + "|" + u;
+const D = ma => kq.dinh.find(d => d.ma === ma);
+const ten = ma => D(ma).ten;
+
+async function phan_tich() {
+  const r = await fetch("/api/phan-tich", {method: "POST", body: JSON.stringify({...dl, start, tau, dong, them})});
+  const t = await r.json();
+  if (!t.ok) { loi = t.loi; kq = null; } else { loi = null; kq = t; start = t.start; }
+  dat_buoc_dau();
+  ve();
+}
+async function tai_mau() {
+  dl = await (await fetch("/api/mau")).json();
+  ten_nguon = "Dữ liệu mẫu"; start = null; dong = []; them = []; dinh_chon = null;
+  await phan_tich();
+}
+function dat_buoc_dau() { dung(); buoc = tab === "dfs" ? 1 : 0; }
+function dung() { if (hen) { clearInterval(hen); hen = null; } }
+
+/* ---------- Trạng thái duyệt tại một bước ---------- */
+function trang_thai() {
+  const kieu = tab, r = kq[kieu], tong = r.buoc.length;
+  const tham = new Set(), xong = new Set();
+  let ds = [], hien = null, cau_noi = "";
+  if (kieu === "bfs") {
+    tham.add(kq.start); ds = [kq.start];
+    cau_noi = `Khởi tạo: đánh dấu <b>${kq.start}</b> và đưa vào hàng đợi.`;
+    for (let i = 0; i < buoc; i++) {
+      const b = r.buoc[i];
+      b.moi.forEach(v => tham.add(v)); xong.add(b.lay); ds = b.ds; hien = b.lay;
+      cau_noi = `Lấy <b>${b.lay}</b> khỏi đầu hàng đợi. ` +
+        (b.moi.length ? `Thêm đỉnh mới: <b>${b.moi.join(", ")}</b>.` : "Không có đỉnh kề mới.");
+    }
+  } else {
+    for (let i = 0; i < buoc; i++) {
+      const b = r.buoc[i];
+      if (b.viec === "thăm") tham.add(b.dinh); else xong.add(b.dinh);
+      ds = b.ds; hien = ds.length ? ds[ds.length - 1] : null;
+      cau_noi = b.viec === "thăm"
+        ? `Thăm <b>${b.dinh}</b> (${esc(ten(b.dinh))}) và đẩy vào ngăn xếp.`
+        : `<b>${b.dinh}</b> hết đỉnh kề chưa thăm: lấy khỏi ngăn xếp, quay lui.`;
+    }
+  }
+  if (buoc === tong) cau_noi += `<br>Hoàn tất: thăm được ${r.thu_tu.length}/${kq.dinh.length} đỉnh.`;
+  return {tham, xong, ds, hien, cau_noi, tong};
+}
+
+/* ---------- Vẽ sơ đồ ---------- */
+function el(cha, loai, tt = {}) {
+  const e = document.createElementNS(NS, loai);
+  for (const [k, v] of Object.entries(tt)) e.setAttribute(k, v);
+  cha.appendChild(e);
+  return e;
+}
+function chu(cha, x, y, s, tt = {}) {
+  const t = el(cha, "text", {x, y, "text-anchor": "middle", "dominant-baseline": "central", ...tt});
+  t.textContent = s;
+  return t;
+}
+function ve_ban_do() {
+  const svg = $("#ban-do");
+  const hinh_loai = "● Khu công nghiệp &nbsp;■ Nút giao &nbsp;▲ Cảng";
+  const them_ct = {
+    tq: " &nbsp;|&nbsp; Mỗi màu là một thành phần liên thông",
+    bfs: " &nbsp;|&nbsp; Đỏ: đang xét · Vàng: trong hàng đợi · Đậm: đã xong",
+    dfs: " &nbsp;|&nbsp; Đỏ: đỉnh ngăn xếp · Vàng: đang chờ · Đậm: đã xong",
+    dx: "<br>Đỏ đứt: ưu tiên · Tím chấm: dự phòng · Nền vàng: cạnh cầu · Vòng vàng: đỉnh khớp",
+    mp: "<br>Bấm đoạn đường để đóng/mở · Đỏ đậm: đường thêm · Gạch xám: đang đóng"};
+  $("#chu-thich").innerHTML = hinh_loai + them_ct[tab];
+  svg.innerHTML = "";
+  $("#chu-thich").style.visibility = kq ? "visible" : "hidden";
+  if (!kq) {
+    svg.setAttribute("viewBox", `0 0 ${svg.clientWidth} ${svg.clientHeight}`);
+    if (loi) chu(svg, svg.clientWidth / 2, svg.clientHeight / 2,
+      "Chưa vẽ được sơ đồ vì dữ liệu còn lỗi (xem bảng bên phải)", {"font-size": 16, fill: "#7d1212"});
+    return;
+  }
+  const W = svg.clientWidth, H = svg.clientHeight, le = 30;
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  const xs = kq.dinh.map(d => d.x), ys = kq.dinh.map(d => d.y);
+  const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+  let sx = (W - 2 * le) / (x1 - x0 || 1), sy = (H - 2 * le) / (y1 - y0 || 1);
+  sx = Math.min(sx, sy * 1.75); sy = Math.min(sy, sx * 1.75);   // sơ đồ, không theo tỉ lệ chặt
+  const ox = (W - sx * (x1 - x0)) / 2, oy = (H - sy * (y1 - y0)) / 2;
+  const X = x => ox + (x - x0) * sx, Y = y => H - oy - (y - y0) * sy;
+  const co = Math.max(0.55, Math.min(1, 22 / kq.dinh.length + 0.2));
+  const R = 13 * Math.max(co, 0.9);
+
+  if (kq.song.length) el(svg, "polyline", {points: kq.song.map(p => `${X(p[0])},${Y(p[1])}`).join(" "),
+    fill: "none", stroke: "#bfe0f5", "stroke-width": 11, "stroke-linejoin": "round"});
+
+  const duoi = el(svg, "g"), canh = el(svg, "g"), nhan = el(svg, "g"), dinh = el(svg, "g");
+  const doan = (g, u, v, tt) => { const a = D(u), b = D(v);
+    return el(g, "line", {x1: X(a.x), y1: Y(a.y), x2: X(b.x), y2: Y(b.y), ...tt}); };
+  const nhan_km = (u, v, s, mau_chu = "#4a5660", dam = 400) => { const a = D(u), b = D(v);
+    const x = (X(a.x) + X(b.x)) / 2, y = (Y(a.y) + Y(b.y)) / 2;
+    if (Math.hypot(X(a.x) - X(b.x), Y(a.y) - Y(b.y)) < 58) return;
+    s = String(s);
+    const co_chu = dam > 400 ? 14 : 12, rong = s.length * co_chu * (dam > 400 ? 0.6 : 0.56) + 6;
+    el(nhan, "rect", {x: x - rong / 2, y: y - co_chu / 2 - 2, width: rong, height: co_chu + 4, rx: 4, fill: "#fff"});
+    chu(nhan, x, y, s, {"font-size": co_chu, fill: mau_chu, "font-weight": dam}); };
+
+  const duyet = tab === "bfs" || tab === "dfs";
+  const st = duyet ? trang_thai() : null;
+  const mau_cay = tab === "bfs" ? "#1f6fb2" : "#6a3d9a";
+  const cay = new Set();
+  if (st) st.tham.forEach(v => { const p = kq[tab].cha[v]; if (p) cay.add(khoa(p, v)); });
+
+  if (tab === "dx") kq.tin_cay[0].cau.forEach(([u, v]) => doan(duoi, u, v,
+    {stroke: "#ffd54f", "stroke-width": 11, "stroke-linecap": "round"}));
+
+  if (tab === "mp") kq.dong.forEach(([u, v]) => {
+    doan(canh, u, v, {stroke: "#b0b8bd", "stroke-width": 2.5, "stroke-dasharray": "5 6"});
+    const a = D(u), b = D(v);
+    chu(nhan, (X(a.x) + X(b.x)) / 2, (Y(a.y) + Y(b.y)) / 2, "✕", {"font-size": 19, fill: "#c62828", "font-weight": 700});
+    doan(dinh, u, v, {stroke: "transparent", "stroke-width": 16, class: "bam"}).onclick = () => mo_lai(u, v);
+  });
+
+  kq.canh.forEach(c => {
+    let tt = {stroke: mau(D(c.u).tp), "stroke-width": 2.6};
+    if (duyet) tt = cay.has(khoa(c.u, c.v)) ? {stroke: mau_cay, "stroke-width": 4.5} : {stroke: "#c3ccd2", "stroke-width": 1.8};
+    if (c.moi) tt = {stroke: "#c62828", "stroke-width": 4};
+    doan(canh, c.u, c.v, tt);
+    if (!duyet) nhan_km(c.u, c.v, c.km);
+    if (tab === "mp") doan(dinh, c.u, c.v, {stroke: "transparent", "stroke-width": 14, class: "bam", "data-canh": khoa(c.u, c.v)}).onclick = () => dong_duong(c.u, c.v);
+  });
+
+  if (tab === "dx") {
+    [[kq.du_phong, "#7b2d8e", "3 6", 3], [kq.de_xuat, "#d81b1b", "10 6", 3.6]].forEach(([ds, m, net, w]) =>
+      ds.forEach(t => { doan(canh, t.u, t.v, {stroke: m, "stroke-width": w, "stroke-dasharray": net});
+        nhan_km(t.u, t.v, `≈${t.dai.toFixed(1)} km`, m, 700); }));
+  }
+
+  const lop_dinh = el(svg, "g");
+  kq.dinh.forEach(d => {
+    const x = X(d.x), y = Y(d.y);
+    let nen = mau(d.tp), vien = "#fff", chu_mau = "#fff";
+    if (duyet) {
+      if (st.hien === d.ma) nen = "#c62828";
+      else if (st.xong.has(d.ma)) nen = mau_cay;
+      else if (st.tham.has(d.ma)) { nen = "#ffd27f"; chu_mau = "#222"; }
+      else { nen = "#fff"; vien = "#8d99a1"; chu_mau = "#44515a"; }
+    }
+    const g = el(lop_dinh, "g", {class: "bam", "data-dinh": d.ma});
+    el(g, "title").textContent = `${d.ma} – ${d.ten} (${d.ten_loai})`;
+    const hinh = {fill: nen, stroke: vien, "stroke-width": 2};
+    if (d.loai === "kcn") el(g, "circle", {cx: x, cy: y, r: R, ...hinh});
+    else if (d.loai === "nutgiao") el(g, "rect", {x: x - R * .9, y: y - R * .9, width: R * 1.8, height: R * 1.8, rx: 2, ...hinh});
+    else el(g, "polygon", {points: `${x},${y - R * 1.3} ${x + R * 1.25},${y + R * .85} ${x - R * 1.25},${y + R * .85}`, ...hinh});
+    chu(g, x, y + (d.loai === "cang" ? 2 : 0), d.ma, {"font-size": 11, "font-weight": 700, fill: chu_mau});
+    if (tab === "dx" && kq.tin_cay[0].khop.includes(d.ma))
+      el(g, "circle", {cx: x, cy: y, r: R + 5, fill: "none", stroke: "#e0a800", "stroke-width": 3});
+    if (tab === "mp" && dinh_chon === d.ma)
+      el(g, "circle", {cx: x, cy: y, r: R + 5, fill: "none", stroke: "#c62828", "stroke-width": 3, "stroke-dasharray": "4 3"});
+    if (duyet && st.tham.has(d.ma)) {
+      const i = kq[tab].thu_tu.indexOf(d.ma) + 1;
+      chu(g, x + R + 6, y - R - 1, i, {"font-size": 13, "font-weight": 700, fill: "#c62828", stroke: "#fff", "stroke-width": 3, "paint-order": "stroke"});
+    }
+    if (tab === "mp") g.onclick = () => chon(d.ma);
+  });
+
+}
+
+/* ---------- Bảng bên phải ---------- */
+function the_tp() {
+  return kq.tp.map((t, i) => `<div class="the"><span class="cham" style="background:${mau(i)}"></span>
+    <b>C${i + 1}</b> · ${t.dinh.length} đỉnh · ${t.kcn} KCN · ${t.cang} cảng
+    <div class="nho">${t.km} km đường: ${t.dinh.join(" ")}</div></div>`).join("");
+}
+const ds_ten = ds => ds.length ? ds.map(u => ten(u) === u ? u : `${u} ${esc(ten(u))}`).join("; ") : "không có";
+function muc_cang() {
+  if (!kq.dinh.some(d => d.loai === "cang")) return `<h3>Kết nối đến cảng</h3><p class="nho">Dữ liệu này không có đỉnh cảng.</p>`;
+  return `<h3>KCN không đến được cảng nào (${kq.khong_toi_cang.length})</h3><p class="nho">${ds_ten(kq.khong_toi_cang)}</p>`;
+}
+const ket_luan = () => kq.tp.length === 1
+  ? `<div class="ket-luan co">Mạng LIÊN THÔNG</div>`
+  : `<div class="ket-luan khong">Mạng KHÔNG liên thông: ${kq.tp.length} thành phần</div>`;
+
+function bang_tq() {
+  return `<div class="so"><div><b>${kq.dinh.length}</b>đỉnh</div><div><b>${kq.canh.length}</b>đoạn đường</div>
+    <div><b>${kq.tp.length}</b>thành phần</div></div>${ket_luan()}${the_tp()}
+    <h3>KCN bị cô lập (${kq.co_lap.length})</h3><p class="nho">${ds_ten(kq.co_lap)}</p>
+    ${muc_cang()}`;
+}
+function bang_duyet() {
+  const st = trang_thai(), r = kq[tab], bf = tab === "bfs";
+  const ds = st.ds.map((u, i) => `<span class="o ${(!bf && i === st.ds.length - 1) ? "hien" : "cho"}">${u}</span>`).join("")
+    || `<span class="nho">rỗng</span>`;
+  const thu_tu = r.thu_tu.filter(u => st.tham.has(u))
+    .map(u => `<span class="o ${u === st.hien ? "hien" : ""}">${u}</span>`).join("") || `<span class="nho">–</span>`;
+  return `<h2>${bf ? "Duyệt theo chiều rộng (BFS)" : "Duyệt theo chiều sâu (DFS)"}</h2>
+    <label>Đỉnh xuất phát <select id="chon-start" style="max-width:215px">${kq.dinh.map(d =>
+      `<option value="${d.ma}" ${d.ma === kq.start ? "selected" : ""}>${d.ma} – ${esc(d.ten)}</option>`).join("")}</select></label>
+    <div class="dieu-khien">
+      <button id="b-dau" title="Về đầu">⏮</button><button id="b-lui" title="Lùi một bước">◀</button>
+      <button id="b-chay">${hen ? "Dừng" : "Chạy"}</button><button id="b-toi" title="Tới một bước">▶</button>
+      <button id="b-cuoi" title="Đến cuối">⏭</button><span>Bước ${buoc}/${st.tong}</span></div>
+    <div class="hanh-dong">${st.cau_noi}</div>
+    <h3>${bf ? "Hàng đợi (đầu → cuối)" : "Ngăn xếp (đáy → đỉnh)"}</h3>${ds}
+    <h3>Thứ tự thăm</h3>${thu_tu}
+    <p class="nho">Cây ${tab.toUpperCase()}: ${st.tham.size ? st.tham.size - 1 : 0} cạnh.
+    ${buoc === st.tong ? `Chiều cao cây = ${Math.max(...Object.values(r.muc))}.` : ""}</p>`;
+}
+function bang_dx() {
+  const hang = (t, nhan) => `<tr><td>${nhan}</td><td>${t.u} – ${t.v}<div class="nho">${esc(ten(t.u))} – ${esc(ten(t.v))}</div></td>
+    <td>${t.dai.toFixed(1)}</td><td>${t.qua_song ? "Có" : "Không"}</td></tr>`;
+  const tong = kq.de_xuat.reduce((a, t) => a + t.dai, 0);
+  const tc = kq.tin_cay;
+  return `<h2>Đề xuất tuyến bổ sung</h2>
+    <label>Hệ số chi phí vượt sông τ <input id="o-tau" type="number" min="1" step="0.1" value="${tau}" style="width:70px"></label>
+    ${kq.de_xuat.length ? `<p>Cần thêm tối thiểu <b>${kq.de_xuat.length}</b> tuyến, tổng ≈ <b>${tong.toFixed(1)} km</b>.</p>
+    <table><tr><th>Loại</th><th>Tuyến</th><th>km</th><th>Sông</th></tr>
+    ${kq.de_xuat.map((t, i) => hang(t, "Ưu tiên " + (i + 1))).join("")}
+    ${kq.du_phong.map((t, i) => hang(t, "Dự phòng " + (i + 1))).join("")}</table>`
+    : `<div class="ket-luan co">Mạng đã liên thông, không cần thêm tuyến</div>`}
+    <h3>Độ tin cậy</h3>
+    <table><tr><th>Trạng thái</th><th>TPLT</th><th>Cạnh cầu</th><th>Đỉnh khớp</th></tr>
+    ${["Hiện trạng", "Thêm ưu tiên", "Thêm dự phòng"].map((n, i) => `<tr><td>${n}</td><td>${tc[i].so_tp}</td>
+      <td>${tc[i].cau.length}</td><td>${tc[i].khop.length}</td></tr>`).join("")}</table>
+    <p class="nho">Chiều dài là ước tính từ toạ độ sơ đồ, nhân hệ số đường vòng.</p>`;
+}
+function bang_mp() {
+  const li = (ds) => ds.length ? ds.map(c => `<span class="o">${c[0]}–${c[1]}</span>`).join("") : `<span class="nho">chưa có</span>`;
+  return `<h2>Đóng hoặc thêm đường</h2>
+    <p class="nho">Bấm một đoạn đường để đóng (bấm lại để mở). Bấm lần lượt hai địa điểm để thêm đường mới.
+    ${dinh_chon ? `<br><b>Đã chọn ${dinh_chon}</b>, bấm địa điểm thứ hai.` : ""}</p>
+    <h3>Đang đóng</h3>${li(kq.dong)}<h3>Đã thêm</h3>${li(kq.them)}
+    <p><button id="khoi-phuc">Khôi phục mạng ban đầu</button></p>
+    <p>Số thành phần: <b>${kq.so_tp_goc}</b> → <b>${kq.tp.length}</b></p>${ket_luan()}
+    ${muc_cang()}
+    ${the_tp()}`;
+}
+
+function ve() {
+  $("#nguon").textContent = ten_nguon;
+  document.querySelectorAll("#the-tab button").forEach(b => b.classList.toggle("chon", b.dataset.tab === tab));
+  const bang = $("#bang");
+  if (loi) {
+    bang.innerHTML = `<h2>Dữ liệu không hợp lệ (${loi.length} lỗi)</h2>
+      <div class="loi"><ul style="padding-left:18px;margin:0">${loi.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>
+      <p class="nho">Chương trình không phân tích khi dữ liệu còn lỗi. Hãy sửa tệp CSV rồi nạp lại.</p>`;
+    ve_ban_do();
+    return;
+  }
+  if (!kq) return;
+  bang.innerHTML = tab === "tq" ? bang_tq() : tab === "dx" ? bang_dx() : tab === "mp" ? bang_mp() : bang_duyet();
+  ve_ban_do();
+  gan_su_kien();
+}
+
+function di(b) { const t = kq[tab].buoc.length, dau = tab === "dfs" ? 1 : 0; buoc = Math.max(dau, Math.min(t, b)); ve(); }
+function gan_su_kien() {
+  const on = (id, f) => { const e = $(id); if (e) e.onclick = f; };
+  on("#b-dau", () => { dung(); di(0); });
+  on("#b-lui", () => { dung(); di(buoc - 1); });
+  on("#b-toi", () => { dung(); di(buoc + 1); });
+  on("#b-cuoi", () => { dung(); di(1e9); });
+  on("#b-chay", () => {
+    if (hen) { dung(); ve(); return; }
+    if (buoc === kq[tab].buoc.length) buoc = tab === "dfs" ? 1 : 0;
+    hen = setInterval(() => { if (buoc >= kq[tab].buoc.length) { dung(); ve(); } else di(buoc + 1); }, 800);
+    ve();
+  });
+  on("#khoi-phuc", () => { dong = []; them = []; dinh_chon = null; phan_tich(); });
+  const s = $("#chon-start"); if (s) s.onchange = () => { start = s.value; phan_tich(); };
+  const t = $("#o-tau"); if (t) t.onchange = () => { tau = Math.max(1, Number(t.value) || 2.5); phan_tich(); };
+}
+function dong_duong(u, v) {
+  const k = khoa(u, v), i = them.findIndex(c => khoa(...c) === k);
+  if (i >= 0) them.splice(i, 1); else dong.push([u, v]);
+  dinh_chon = null; phan_tich();
+}
+function mo_lai(u, v) { dong = dong.filter(c => khoa(...c) !== khoa(u, v)); phan_tich(); }
+function chon(ma) {
+  if (!dinh_chon) { dinh_chon = ma; ve(); return; }
+  const u = dinh_chon; dinh_chon = null;
+  if (u === ma) { ve(); return; }
+  const k = khoa(u, ma);
+  if (dong.some(c => khoa(...c) === k)) { mo_lai(u, ma); return; }
+  if (!kq.canh.some(c => khoa(c.u, c.v) === k)) { them.push([u, ma]); phan_tich(); } else ve();
+}
+
+function xuat() {
+  if (!kq) return;
+  const dg = [`KẾT QUẢ KIỂM TRA LIÊN THÔNG – ${ten_nguon}`,
+    `Số đỉnh: ${kq.dinh.length}; số đoạn đường: ${kq.canh.length}; số thành phần: ${kq.tp.length}`,
+    ...kq.tp.map((t, i) => `C${i + 1} (${t.dinh.length} đỉnh): ${t.dinh.join(", ")}`),
+    `KCN bị cô lập: ${ds_ten(kq.co_lap)}`,
+    `BFS từ ${kq.start}: ${kq.bfs.thu_tu.join(" -> ")}`,
+    `DFS từ ${kq.start}: ${kq.dfs.thu_tu.join(" -> ")}`,
+    ...kq.de_xuat.map((t, i) => `Tuyến ưu tiên ${i + 1}: ${t.u} - ${t.v} (~${t.dai.toFixed(1)} km)`),
+    ...kq.du_phong.map((t, i) => `Tuyến dự phòng ${i + 1}: ${t.u} - ${t.v} (~${t.dai.toFixed(1)} km)`)];
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob(["﻿" + dg.join("\r\n")], {type: "text/plain;charset=utf-8"}));
+  a.download = "ket_qua_lien_thong.txt";
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+document.querySelectorAll("#the-tab button").forEach(b => b.onclick = () => { tab = b.dataset.tab; dinh_chon = null; dat_buoc_dau(); ve(); });
+$("#nut-mau").onclick = tai_mau;
+$("#nut-xuat").onclick = xuat;
+$("#nut-nap").onclick = () => $("#hop-nap").showModal();
+$("#nap-huy").onclick = () => $("#hop-nap").close();
+$("#nap-ok").onclick = async () => {
+  const [fd, fc, fs] = ["#tep-dinh", "#tep-canh", "#tep-song"].map(i => $(i).files[0]);
+  if (!fc) { alert("Cần chọn tệp cạnh."); return; }
+  const goc = await (await fetch("/api/mau")).json();
+  dl = {nodes_csv: fd ? await fd.text() : goc.nodes_csv, edges_csv: await fc.text(),
+        river_csv: fs ? await fs.text() : (fd ? "" : goc.river_csv)};
+  ten_nguon = `Tệp: ${fd ? fd.name : "đỉnh mẫu"}, ${fc.name}`;
+  start = null; dong = []; them = []; dinh_chon = null;
+  $("#hop-nap").close();
+  await phan_tich();
+};
+window.addEventListener("resize", () => kq && ve_ban_do());
+tai_mau();
+</script>
+</body>
+</html>
